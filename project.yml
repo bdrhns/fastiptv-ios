@@ -27,6 +27,7 @@ targets:
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"
         INFOPLIST_FILE: FastIPTV/Info.plist
+        SWIFT_OBJC_BRIDGING_HEADER: FastIPTV/FastIPTV-Bridging-Header.h
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_STYLE: Manual
         CODE_SIGNING_ALLOWED: NO

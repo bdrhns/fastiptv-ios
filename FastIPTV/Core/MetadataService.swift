@@ -1,5 +1,4 @@
 import Foundation
-import zlib
 
 /// Windows `metadata.py` karşılığı: Başlık temizleme, TMDB v3/v4 zenginleştirme ve resmi IMDb puan veri seti.
 enum MetadataService {

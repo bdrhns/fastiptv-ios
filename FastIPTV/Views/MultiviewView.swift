@@ -130,12 +130,12 @@ private final class MiniVLCPlayer: ObservableObject {
             "avcodec-hw": "videotoolbox",
         ])
         player.media = media
-        player.audio?.isMuted = muted
+        player.audio?.volume = muted ? 0 : 100
         player.play()
     }
 
     func setMuted(_ muted: Bool) {
-        player.audio?.isMuted = muted
+        player.audio?.volume = muted ? 0 : 100
     }
 
     func stop() {
