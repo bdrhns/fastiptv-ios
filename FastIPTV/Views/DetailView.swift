@@ -33,6 +33,7 @@ struct DetailView: View {
                             urlString: item.backdropURL.isEmpty ? item.effectivePoster : item.backdropURL,
                             title: item.displayTitle
                         )
+                        .frame(minWidth: 0, maxWidth: .infinity)
                         .frame(height: 290)
                         .clipped()
                         .overlay(

@@ -4,6 +4,19 @@ import MediaPlayer
 import MobileVLCKit
 import SwiftUI
 
+enum VideoAspectMode: String, CaseIterable {
+    case fit = "Sığdır"
+    case fill = "Doldur"
+    case ratio16x9 = "16:9"
+    case ratio4x3 = "4:3"
+
+    func next() -> VideoAspectMode {
+        let all = Self.allCases
+        let idx = all.firstIndex(of: self) ?? 0
+        return all[(idx + 1) % all.count]
+    }
+}
+
 /// `MobileVLCKit` tabanlı düşük gecikmeli, donanım hızlandırmalı (VideoToolbox),
 /// akıllı ses/altyazı seçicili ve otomatik `.ts`↔`.m3u8` failover destekli oynatıcı denetleyicisi.
 @MainActor
@@ -23,6 +36,8 @@ final class VLCPlayerController: NSObject, ObservableObject {
     @Published var statusBanner: String = ""
     @Published var currentEPG: [EPGProgram] = []
     @Published var liveProfile: PlaybackProfile = .ultraLow
+    @Published var aspectMode: VideoAspectMode = .fit
+    @Published var volumeLevel: Double = 1.0
     @Published var activeRequest: PlaybackRequest?
 
     private var trackMode: TrackSelectionMode = .origAudioTrSub
@@ -33,6 +48,8 @@ final class VLCPlayerController: NSObject, ObservableObject {
     private var lastProgressSaveAt: Date = .distantPast
     private var playStartedAt: Date = .distantPast
     private var stalledTimer: Timer?
+    private var activeCropPtr: UnsafeMutablePointer<CChar>?
+    private var activeAspectPtr: UnsafeMutablePointer<CChar>?
 
     override init() {
         super.init()
@@ -136,6 +153,38 @@ final class VLCPlayerController: NSObject, ObservableObject {
     func setRate(_ rate: Float) {
         playbackRate = rate
         mediaPlayer.rate = rate
+    }
+
+    func setVolume(_ normalized: Double) {
+        let clamped = max(0.0, min(1.0, normalized))
+        volumeLevel = clamped
+        mediaPlayer.audio?.volume = Int32((clamped * 100.0).rounded())
+    }
+
+    func setAspectMode(_ mode: VideoAspectMode) {
+        aspectMode = mode
+        if let p = activeCropPtr { free(p); activeCropPtr = nil }
+        if let p = activeAspectPtr { free(p); activeAspectPtr = nil }
+        mediaPlayer.videoCropGeometry = nil
+        mediaPlayer.videoAspectRatio = nil
+
+        switch mode {
+        case .fit:
+            break
+        case .fill:
+            let bounds = UIScreen.main.bounds
+            let w = max(1, Int(bounds.width.rounded()))
+            let h = max(1, Int(bounds.height.rounded()))
+            let str = "\(w):\(h)"
+            activeCropPtr = strdup(str)
+            mediaPlayer.videoCropGeometry = activeCropPtr
+        case .ratio16x9:
+            activeAspectPtr = strdup("16:9")
+            mediaPlayer.videoAspectRatio = activeAspectPtr
+        case .ratio4x3:
+            activeAspectPtr = strdup("4:3")
+            mediaPlayer.videoAspectRatio = activeAspectPtr
+        }
     }
 
     func setLiveProfile(_ profile: PlaybackProfile) {

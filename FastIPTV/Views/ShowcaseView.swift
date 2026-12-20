@@ -190,7 +190,8 @@ struct ShowcaseView: View {
         } label: {
             ZStack(alignment: .bottomLeading) {
                 PosterImage(urlString: item.backdropURL.isEmpty ? item.effectivePoster : item.backdropURL, title: item.displayTitle)
-                    .frame(maxWidth: .infinity, maxHeight: 260)
+                    .frame(minWidth: 0, maxWidth: .infinity)
+                    .frame(height: 260)
                     .clipped()
 
                 LinearGradient(
